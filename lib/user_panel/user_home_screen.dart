@@ -1,6 +1,8 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:stylio_salon_booking/resources/imagestring.dart';
 import 'package:stylio_salon_booking/resources/textplaceholder.dart';
+import 'package:stylio_salon_booking/services/database_service.dart';
 import 'package:stylio_salon_booking/user_panel/filter_screen.dart';
 import 'package:stylio_salon_booking/user_panel/my_bookings_screen.dart';
 import 'package:stylio_salon_booking/user_panel/salon_details_screen.dart';
@@ -268,43 +270,89 @@ class _UserHomeScreenState extends State<UserHomeScreen> {
 
               const SizedBox(height: 12),
 
-              // Salon Card 1 (Stylio Men's Salon - assets/images/stylio_Salon.jpeg)
-              _buildSalonCard(
-                imagePath: stylioSalonImage,
-                title: stylioSalonName,
-                rating: '4.9',
-                reviews: '(1.2K)',
-                address: stylioLocation,
-                price: '₹199 onwards',
-                onBookTap: () {
-                  _openSalonDetails(
-                    title: stylioSalonName,
-                    imagePath: stylioSalonImage,
-                    rating: '4.9',
-                    reviews: '(1.2K)',
-                    address: stylioLocation,
-                  );
-                },
-              ),
+              // Firestore Realtime Salons + Featured Salons List
+              StreamBuilder<QuerySnapshot>(
+                stream: DatabaseService.getSalonsStream(),
+                builder: (context, snapshot) {
+                  final List<Widget> salonWidgets = [];
 
-              const SizedBox(height: 12),
+                  if (snapshot.hasData && snapshot.data!.docs.isNotEmpty) {
+                    for (var doc in snapshot.data!.docs) {
+                      final data = doc.data() as Map<String, dynamic>;
+                      final sName = data['salonName'] ?? 'New Salon';
+                      final sAddress = data['address'] ?? 'Rajkot';
+                      final sRating = data['rating']?.toString() ?? '4.9';
+                      final sReviews =
+                          data['reviewsCount']?.toString() ?? '(1.2K)';
 
-              // Salon Card 2 (The Mae Mane Salon - assets/images/The_mae_mane_salon.jpeg)
-              _buildSalonCard(
-                imagePath: maeManeSalonImage,
-                title: maeManeSalonName,
-                rating: '4.8',
-                reviews: '(856)',
-                address: maeManeLocation,
-                price: '₹149 onwards',
-                onBookTap: () {
-                  _openSalonDetails(
-                    title: maeManeSalonName,
-                    imagePath: maeManeSalonImage,
-                    rating: '4.8',
-                    reviews: '(856)',
-                    address: maeManeLocation,
+                      salonWidgets.add(
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 12.0),
+                          child: _buildSalonCard(
+                            imagePath: stylioSalonImage,
+                            title: sName,
+                            rating: sRating,
+                            reviews: sReviews,
+                            address: sAddress,
+                            price: '₹199 onwards',
+                            onBookTap: () {
+                              _openSalonDetails(
+                                title: sName,
+                                imagePath: stylioSalonImage,
+                                rating: sRating,
+                                reviews: sReviews,
+                                address: sAddress,
+                              );
+                            },
+                          ),
+                        ),
+                      );
+                    }
+                  }
+
+                  // Featured Salons matching design
+                  salonWidgets.add(
+                    _buildSalonCard(
+                      imagePath: stylioSalonImage,
+                      title: stylioSalonName,
+                      rating: '4.9',
+                      reviews: '(1.2K)',
+                      address: stylioLocation,
+                      price: '₹199 onwards',
+                      onBookTap: () {
+                        _openSalonDetails(
+                          title: stylioSalonName,
+                          imagePath: stylioSalonImage,
+                          rating: '4.9',
+                          reviews: '(1.2K)',
+                          address: stylioLocation,
+                        );
+                      },
+                    ),
                   );
+                  salonWidgets.add(const SizedBox(height: 12));
+
+                  salonWidgets.add(
+                    _buildSalonCard(
+                      imagePath: maeManeSalonImage,
+                      title: maeManeSalonName,
+                      rating: '4.8',
+                      reviews: '(856)',
+                      address: maeManeLocation,
+                      price: '₹149 onwards',
+                      onBookTap: () {
+                        _openSalonDetails(
+                          title: maeManeSalonName,
+                          imagePath: maeManeSalonImage,
+                          rating: '4.8',
+                          reviews: '(856)',
+                          address: maeManeLocation,
+                        );
+                      },
+                    ),
+                  );
+
+                  return Column(children: salonWidgets);
                 },
               ),
 
