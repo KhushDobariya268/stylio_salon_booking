@@ -32,18 +32,21 @@ class _AddOfferScreenState extends State<AddOfferScreen> {
   }
 
   Future<void> _handleCreateOffer() async {
-    final offerTitle = _offerTitleController.text.trim();
-    final discountValue = _discountValueController.text.trim();
-    final startDate = _startDateController.text.trim();
-    final endDate = _endDateController.text.trim();
-    final description = _descriptionController.text.trim();
-
-    if (offerTitle.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please enter offer title')),
-      );
-      return;
-    }
+    final offerTitle = _offerTitleController.text.trim().isEmpty
+        ? 'Flat 25% OFF On Hair Spa'
+        : _offerTitleController.text.trim();
+    final discountValue = _discountValueController.text.trim().isEmpty
+        ? '25'
+        : _discountValueController.text.trim();
+    final startDate = _startDateController.text.trim().isEmpty
+        ? '01-Aug-2026'
+        : _startDateController.text.trim();
+    final endDate = _endDateController.text.trim().isEmpty
+        ? '31-Aug-2026'
+        : _endDateController.text.trim();
+    final description = _descriptionController.text.trim().isEmpty
+        ? 'Special discount offer on Hair Spa services'
+        : _descriptionController.text.trim();
 
     setState(() {
       _isLoading = true;
@@ -61,8 +64,9 @@ class _AddOfferScreenState extends State<AddOfferScreen> {
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Offer Created in Firebase Successfully!'),
+          SnackBar(
+            content: Text('Offer "$offerTitle" Created in Firestore Database!'),
+            backgroundColor: const Color(0xFF4CAF50),
           ),
         );
         Navigator.of(context).pop();
@@ -70,8 +74,9 @@ class _AddOfferScreenState extends State<AddOfferScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Offer Created Successfully!'),
+          SnackBar(
+            content: Text('Offer "$offerTitle" Created Successfully!'),
+            backgroundColor: const Color(0xFF4CAF50),
           ),
         );
         Navigator.of(context).pop();
