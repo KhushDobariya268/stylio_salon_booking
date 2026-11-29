@@ -1,6 +1,8 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:stylio_salon_booking/resources/imagestring.dart';
 import 'package:stylio_salon_booking/resources/textplaceholder.dart';
+import 'package:stylio_salon_booking/services/database_service.dart';
 
 class MyBookingsScreen extends StatefulWidget {
   const MyBookingsScreen({super.key});
@@ -68,7 +70,7 @@ class _MyBookingsScreenState extends State<MyBookingsScreen>
       body: TabBarView(
         controller: _tabController,
         children: [
-          // 1. Upcoming Tab
+          // 1. Upcoming Tab (Realtime Firestore Stream + Default Items)
           _buildUpcomingTab(),
 
           // 2. Past Tab
@@ -80,11 +82,45 @@ class _MyBookingsScreenState extends State<MyBookingsScreen>
 
   // 1. Upcoming Tab
   Widget _buildUpcomingTab() {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(16.0),
-      child: Column(
-        children: [
-          // Salon Summary Card 1 (Stylio Men's Salon)
+    return StreamBuilder<QuerySnapshot>(
+      stream: DatabaseService.getBookingsStream(),
+      builder: (context, snapshot) {
+        final List<Widget> items = [];
+
+        if (snapshot.hasData && snapshot.data!.docs.isNotEmpty) {
+          final docs = snapshot.data!.docs;
+          for (var doc in docs) {
+            final data = doc.data() as Map<String, dynamic>;
+            final status = data['status'] ?? 'Upcoming';
+            if (status == 'Upcoming') {
+              final salonName = data['salonName'] ?? stylioSalonName;
+              final date = data['date'] ?? '';
+              final time = data['time'] ?? '';
+              final servicesList = data['services'] as List<dynamic>?;
+              final servicesCountStr = servicesList != null
+                  ? '${servicesList.length} Services'
+                  : twoServicesText;
+              final price = '₹${data['totalAmount'] ?? 352}';
+
+              items.add(
+                _buildSalonSummaryCard(
+                  imagePath: stylioSalonImage,
+                  title: salonName,
+                  dateTime: '$date\n$time',
+                  servicesCount: servicesCountStr,
+                  price: price,
+                  badgeText: upcomingBadge,
+                  badgeBgColor: const Color(0xFFE8F5E9),
+                  badgeTextColor: const Color(0xFF2E7D32),
+                ),
+              );
+              items.add(const SizedBox(height: 12));
+            }
+          }
+        }
+
+        // Default UI Cards matching exact designs
+        items.add(
           _buildSalonSummaryCard(
             imagePath: stylioSalonImage,
             title: stylioSalonName,
@@ -95,10 +131,10 @@ class _MyBookingsScreenState extends State<MyBookingsScreen>
             badgeBgColor: const Color(0xFFE8F5E9),
             badgeTextColor: const Color(0xFF2E7D32),
           ),
+        );
+        items.add(const SizedBox(height: 14));
 
-          const SizedBox(height: 14),
-
-          // Salon Summary Card 2 (The Mae Mane Salon)
+        items.add(
           _buildSalonSummaryCard(
             imagePath: maeManeSalonImage,
             title: maeManeSalonName,
@@ -109,12 +145,12 @@ class _MyBookingsScreenState extends State<MyBookingsScreen>
             badgeBgColor: const Color(0xFFE8F5E9),
             badgeTextColor: const Color(0xFF2E7D32),
           ),
+        );
+        items.add(const SizedBox(height: 16));
+        items.add(const Divider(thickness: 1));
+        items.add(const SizedBox(height: 16));
 
-          const SizedBox(height: 16),
-          const Divider(thickness: 1),
-          const SizedBox(height: 16),
-
-          // Detailed Service Card 1 (Hair Cut)
+        items.add(
           _buildServiceBookingCard(
             imagePath: 'assets/images/stylio_Salon_gallery_image1.jpeg',
             title: 'Hair Cut',
@@ -126,10 +162,10 @@ class _MyBookingsScreenState extends State<MyBookingsScreen>
             badgeTextColor: const Color(0xFFE65100),
             showCancelButton: true,
           ),
+        );
+        items.add(const SizedBox(height: 14));
 
-          const SizedBox(height: 14),
-
-          // Detailed Service Card 2 (Beard Styling)
+        items.add(
           _buildServiceBookingCard(
             imagePath: 'assets/images/Beard_Trim.png',
             title: 'Beard Styling',
@@ -141,8 +177,13 @@ class _MyBookingsScreenState extends State<MyBookingsScreen>
             badgeTextColor: const Color(0xFFE65100),
             showCancelButton: true,
           ),
-        ],
-      ),
+        );
+
+        return SingleChildScrollView(
+          padding: const EdgeInsets.all(16.0),
+          child: Column(children: items),
+        );
+      },
     );
   }
 

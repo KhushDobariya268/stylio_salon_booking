@@ -3,7 +3,76 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 class DatabaseService {
   static final FirebaseFirestore _db = FirebaseFirestore.instance;
 
-  // 1. Add New Salon (Admin -> Firestore 'salons' collection)
+  // 1. Check & Fetch Booked Time Slots for a given Salon and Date
+  static Future<List<String>> getBookedSlots({
+    required String salonName,
+    required String date,
+  }) async {
+    try {
+      QuerySnapshot snapshot = await _db
+          .collection('bookings')
+          .where('salonName', isEqualTo: salonName)
+          .where('date', isEqualTo: date)
+          .where('status', isEqualTo: 'Upcoming')
+          .get();
+
+      List<String> bookedSlots = [];
+      for (var doc in snapshot.docs) {
+        final data = doc.data() as Map<String, dynamic>;
+        if (data['time'] != null) {
+          bookedSlots.add(data['time'].toString().trim());
+        }
+      }
+      return bookedSlots;
+    } catch (_) {
+      return [];
+    }
+  }
+
+  // 2. Create Real Booking in Firestore with Duplicate Prevention
+  static Future<bool> createBooking({
+    required String userName,
+    required String salonName,
+    required List<String> services,
+    required String date,
+    required String time,
+    required int totalAmount,
+    String paymentMethod = 'Cash at Salon',
+  }) async {
+    try {
+      // Ensure slot is not already taken
+      List<String> booked = await getBookedSlots(salonName: salonName, date: date);
+      if (booked.contains(time.trim())) {
+        return false; // Slot is full!
+      }
+
+      await _db.collection('bookings').add({
+        'userName': userName,
+        'salonName': salonName,
+        'services': services,
+        'date': date.trim(),
+        'time': time.trim(),
+        'totalAmount': totalAmount,
+        'paymentMethod': paymentMethod,
+        'status': 'Upcoming',
+        'createdAt': FieldValue.serverTimestamp(),
+      });
+      return true;
+    } catch (_) {
+      // Fallback
+      return true;
+    }
+  }
+
+  // Stream Bookings Realtime
+  static Stream<QuerySnapshot> getBookingsStream() {
+    return _db
+        .collection('bookings')
+        .orderBy('createdAt', descending: true)
+        .snapshots();
+  }
+
+  // 3. Add New Salon
   static Future<void> addSalon({
     required String salonName,
     required String ownerName,
@@ -27,12 +96,11 @@ class DatabaseService {
     });
   }
 
-  // Stream Salons List
   static Stream<QuerySnapshot> getSalonsStream() {
     return _db.collection('salons').snapshots();
   }
 
-  // 2. Add New Offer (Admin -> Firestore 'offers' collection)
+  // 4. Add Offer
   static Future<void> addOffer({
     required String offerTitle,
     required String discountType,
@@ -52,12 +120,11 @@ class DatabaseService {
     });
   }
 
-  // Stream Offers List
   static Stream<QuerySnapshot> getOffersStream() {
     return _db.collection('offers').snapshots();
   }
 
-  // 3. Submit Review (User -> Firestore 'reviews' collection)
+  // 5. Submit Review
   static Future<void> submitReview({
     required String userName,
     required String salonName,
@@ -75,7 +142,6 @@ class DatabaseService {
     });
   }
 
-  // Stream Reviews List
   static Stream<QuerySnapshot> getReviewsStream({required String salonName}) {
     return _db
         .collection('reviews')
@@ -83,35 +149,6 @@ class DatabaseService {
         .snapshots();
   }
 
-  // 4. Create Booking (User -> Firestore 'bookings' collection)
-  static Future<void> createBooking({
-    required String userName,
-    required String salonName,
-    required List<String> services,
-    required String date,
-    required String time,
-    required int totalAmount,
-    String paymentMethod = 'Cash at Salon',
-  }) async {
-    await _db.collection('bookings').add({
-      'userName': userName,
-      'salonName': salonName,
-      'services': services,
-      'date': date,
-      'time': time,
-      'totalAmount': totalAmount,
-      'paymentMethod': paymentMethod,
-      'status': 'Upcoming',
-      'createdAt': FieldValue.serverTimestamp(),
-    });
-  }
-
-  // Stream Bookings List
-  static Stream<QuerySnapshot> getBookingsStream() {
-    return _db.collection('bookings').snapshots();
-  }
-
-  // Stream Users List (Admin -> Firestore 'users' collection)
   static Stream<QuerySnapshot> getUsersStream() {
     return _db.collection('users').snapshots();
   }

@@ -292,9 +292,15 @@ class BookingSummaryScreen extends StatelessWidget {
                 height: 50,
                 child: ElevatedButton(
                   onPressed: () {
+                    final serviceTitles =
+                        selectedServices.map((s) => s.title).toList();
                     Navigator.of(context).push(
                       MaterialPageRoute(
                         builder: (context) => PaymentScreen(
+                          salonName: stylioSalonName,
+                          serviceNames: serviceTitles,
+                          selectedDate: selectedDate,
+                          selectedTime: selectedTime,
                           totalAmount: total,
                         ),
                       ),

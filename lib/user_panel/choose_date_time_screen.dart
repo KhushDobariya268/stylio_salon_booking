@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:stylio_salon_booking/resources/textplaceholder.dart';
+import 'package:stylio_salon_booking/services/database_service.dart';
 import 'package:stylio_salon_booking/user_panel/booking_summary_screen.dart';
 import 'package:stylio_salon_booking/user_panel/select_services_screen.dart';
 
@@ -16,16 +17,12 @@ class ChooseDateTimeScreen extends StatefulWidget {
 }
 
 class _ChooseDateTimeScreenState extends State<ChooseDateTimeScreen> {
-  int _selectedDateIndex = 1; // Tue 04 Aug
+  int _selectedDateIndex = 0;
   String _selectedTime = '10:00 AM';
+  List<String> _bookedSlots = [];
+  bool _isLoadingSlots = false;
 
-  final List<Map<String, String>> _dates = [
-    {'day': 'Mon', 'date': '03', 'month': 'Aug'},
-    {'day': 'Tue', 'date': '04', 'month': 'Aug'},
-    {'day': 'Wed', 'date': '05', 'month': 'Aug'},
-    {'day': 'Thu', 'date': '06', 'month': 'Aug'},
-    {'day': 'Fri', 'date': '07', 'month': 'Aug'},
-  ];
+  late final List<Map<String, String>> _dates;
 
   final List<String> _morningSlots = [
     '09:00 AM',
@@ -45,6 +42,83 @@ class _ChooseDateTimeScreenState extends State<ChooseDateTimeScreen> {
     '07:00 PM',
     '08:00 PM'
   ];
+
+  @override
+  void initState() {
+    super.initState();
+    _dates = _generateDynamicDates();
+    _fetchBookedSlotsForSelectedDate();
+  }
+
+  // Generate dynamic real-time dates starting from Today
+  List<Map<String, String>> _generateDynamicDates() {
+    final List<Map<String, String>> list = [];
+    final now = DateTime.now();
+    final dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    final monthNames = [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec'
+    ];
+
+    for (int i = 0; i < 7; i++) {
+      final date = now.add(Duration(days: i));
+      final dayStr = dayNames[date.weekday % 7];
+      final dateNumStr = date.day.toString().padLeft(2, '0');
+      final monthStr = monthNames[date.month - 1];
+      final fullDate = '$dayStr,$dateNumStr $monthStr ${date.year}';
+
+      list.add({
+        'day': dayStr,
+        'date': dateNumStr,
+        'month': monthStr,
+        'fullDate': fullDate,
+      });
+    }
+    return list;
+  }
+
+  Future<void> _fetchBookedSlotsForSelectedDate() async {
+    setState(() {
+      _isLoadingSlots = true;
+    });
+
+    final selectedFullDate = _dates[_selectedDateIndex]['fullDate']!;
+    final booked = await DatabaseService.getBookedSlots(
+      salonName: stylioSalonName,
+      date: selectedFullDate,
+    );
+
+    if (mounted) {
+      setState(() {
+        _bookedSlots = booked;
+        _isLoadingSlots = false;
+
+        // If currently selected time is full, reset selection to first available time slot
+        if (_bookedSlots.contains(_selectedTime)) {
+          final allSlots = [
+            ..._morningSlots,
+            ..._afternoonSlots,
+            ..._eveningSlots
+          ];
+          final firstAvailable = allSlots.firstWhere(
+            (s) => !_bookedSlots.contains(s),
+            orElse: () => '',
+          );
+          _selectedTime = firstAvailable;
+        }
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -76,81 +150,102 @@ class _ChooseDateTimeScreenState extends State<ChooseDateTimeScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Horizontal Date Selector
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: List.generate(_dates.length, (index) {
-                        final item = _dates[index];
-                        final isSelected = index == _selectedDateIndex;
-                        return GestureDetector(
-                          onTap: () {
-                            setState(() {
-                              _selectedDateIndex = index;
-                            });
-                          },
-                          child: Container(
-                            width: 58,
-                            padding: const EdgeInsets.symmetric(vertical: 10),
-                            decoration: BoxDecoration(
-                              color: isSelected
-                                  ? const Color(0xFFC79C52)
-                                  : const Color(0xFFFFF9EE),
-                              borderRadius: BorderRadius.circular(10),
+                    // Horizontal Dynamic Date Selector
+                    SizedBox(
+                      height: 76,
+                      child: ListView.separated(
+                        scrollDirection: Axis.horizontal,
+                        itemCount: _dates.length,
+                        separatorBuilder: (context, index) =>
+                            const SizedBox(width: 8),
+                        itemBuilder: (context, index) {
+                          final item = _dates[index];
+                          final isSelected = index == _selectedDateIndex;
+                          return GestureDetector(
+                            onTap: () {
+                              setState(() {
+                                _selectedDateIndex = index;
+                              });
+                              _fetchBookedSlotsForSelectedDate();
+                            },
+                            child: Container(
+                              width: 58,
+                              padding: const EdgeInsets.symmetric(
+                                  vertical: 6, horizontal: 2),
+                              decoration: BoxDecoration(
+                                color: isSelected
+                                    ? const Color(0xFFC79C52)
+                                    : const Color(0xFFFFF9EE),
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    item['day']!,
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w600,
+                                      color: isSelected
+                                          ? Colors.white
+                                          : Colors.black87,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    item['date']!,
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.bold,
+                                      color: isSelected
+                                          ? Colors.white
+                                          : Colors.black,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    item['month']!,
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      color: isSelected
+                                          ? Colors.white
+                                          : Colors.black87,
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
-                            child: Column(
-                              children: [
-                                Text(
-                                  item['day']!,
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w600,
-                                    color: isSelected
-                                        ? Colors.white
-                                        : Colors.black87,
-                                  ),
-                                ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  item['date']!,
-                                  style: TextStyle(
-                                    fontSize: 15,
-                                    fontWeight: FontWeight.bold,
-                                    color: isSelected
-                                        ? Colors.white
-                                        : Colors.black,
-                                  ),
-                                ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  item['month']!,
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    color: isSelected
-                                        ? Colors.white
-                                        : Colors.black87,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        );
-                      }),
+                          );
+                        },
+                      ),
                     ),
 
                     const SizedBox(height: 24),
 
-                    // Morning Slots
-                    _buildTimeSection(morningTitle, _morningSlots),
+                    if (_isLoadingSlots)
+                      const Center(
+                        child: Padding(
+                          padding: EdgeInsets.all(20.0),
+                          child: CircularProgressIndicator(
+                            color: Color(0xFFC79C52),
+                          ),
+                        ),
+                      )
+                    else ...[
+                      // Morning Slots
+                      _buildTimeSection(morningTitle, _morningSlots),
 
-                    const SizedBox(height: 20),
+                      const SizedBox(height: 20),
 
-                    // Afternoon Slots
-                    _buildTimeSection(afternoonTitle, _afternoonSlots),
+                      // Afternoon Slots
+                      _buildTimeSection(afternoonTitle, _afternoonSlots),
 
-                    const SizedBox(height: 20),
+                      const SizedBox(height: 20),
 
-                    // Evening Slots
-                    _buildTimeSection(eveningTitle, _eveningSlots),
+                      // Evening Slots
+                      _buildTimeSection(eveningTitle, _eveningSlots),
+                    ],
 
                     const SizedBox(height: 16),
                   ],
@@ -165,19 +260,21 @@ class _ChooseDateTimeScreenState extends State<ChooseDateTimeScreen> {
                 width: double.infinity,
                 height: 50,
                 child: ElevatedButton(
-                  onPressed: () {
-                    final dateStr =
-                        '${_dates[_selectedDateIndex]['day']},${_dates[_selectedDateIndex]['date']} ${_dates[_selectedDateIndex]['month']} 2026';
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (context) => BookingSummaryScreen(
-                          selectedServices: widget.selectedServices,
-                          selectedDate: dateStr,
-                          selectedTime: _selectedTime,
-                        ),
-                      ),
-                    );
-                  },
+                  onPressed: _selectedTime.isEmpty
+                      ? null
+                      : () {
+                          final selectedFullDate =
+                              _dates[_selectedDateIndex]['fullDate']!;
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (context) => BookingSummaryScreen(
+                                selectedServices: widget.selectedServices,
+                                selectedDate: selectedFullDate,
+                                selectedTime: _selectedTime,
+                              ),
+                            ),
+                          );
+                        },
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFFC79C52),
                     foregroundColor: Colors.white,
@@ -230,30 +327,75 @@ class _ChooseDateTimeScreenState extends State<ChooseDateTimeScreen> {
           spacing: 10,
           runSpacing: 10,
           children: times.map((time) {
+            final isFull = _bookedSlots.contains(time);
             final isSelected = time == _selectedTime;
+
             return GestureDetector(
-              onTap: () {
-                setState(() {
-                  _selectedTime = time;
-                });
-              },
+              onTap: isFull
+                  ? () {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text(
+                              'This time slot is FULL! Please select another time.'),
+                          duration: Duration(seconds: 1),
+                        ),
+                      );
+                    }
+                  : () {
+                      setState(() {
+                        _selectedTime = time;
+                      });
+                    },
               child: Container(
                 padding:
                     const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                 decoration: BoxDecoration(
-                  color: isSelected
-                      ? const Color(0xFFC79C52)
-                      : const Color(0xFFFFF9EE),
+                  color: isFull
+                      ? Colors.grey.shade300
+                      : (isSelected
+                          ? const Color(0xFFC79C52)
+                          : const Color(0xFFFFF9EE)),
                   borderRadius: BorderRadius.circular(8),
+                  border: isFull
+                      ? Border.all(color: Colors.grey.shade400)
+                      : null,
                 ),
-                child: Text(
-                  time,
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight:
-                        isSelected ? FontWeight.bold : FontWeight.w500,
-                    color: isSelected ? Colors.white : Colors.black87,
-                  ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      time,
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight:
+                            isSelected ? FontWeight.bold : FontWeight.w500,
+                        color: isFull
+                            ? Colors.grey.shade600
+                            : (isSelected ? Colors.white : Colors.black87),
+                        decoration:
+                            isFull ? TextDecoration.lineThrough : null,
+                      ),
+                    ),
+                    if (isFull) ...[
+                      const SizedBox(width: 4),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 4, vertical: 1),
+                        decoration: BoxDecoration(
+                          color: Colors.red,
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                        child: const Text(
+                          'FULL',
+                          style: TextStyle(
+                            fontSize: 8,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
               ),
             );

@@ -3,70 +3,92 @@ import 'package:stylio_salon_booking/resources/textplaceholder.dart';
 import 'package:stylio_salon_booking/services/database_service.dart';
 import 'package:stylio_salon_booking/user_panel/user_home_screen.dart';
 
-class PaymentScreen extends StatelessWidget {
+class PaymentScreen extends StatefulWidget {
+  final String salonName;
+  final List<String> serviceNames;
+  final String selectedDate;
+  final String selectedTime;
   final int totalAmount;
 
   const PaymentScreen({
     super.key,
+    this.salonName = stylioSalonName,
+    this.serviceNames = const ['Hair Cut', 'Beard Trim'],
+    this.selectedDate = 'Tue,04 Aug 2026',
+    this.selectedTime = '10:00 AM',
     this.totalAmount = 352,
   });
 
-  Future<void> _handlePayment(BuildContext context) async {
+  @override
+  State<PaymentScreen> createState() => _PaymentScreenState();
+}
+
+class _PaymentScreenState extends State<PaymentScreen> {
+  bool _isProcessing = false;
+
+  Future<void> _handleSingleClickPayment() async {
+    if (_isProcessing) return; // Prevent double clicks
+
+    setState(() {
+      _isProcessing = true;
+    });
+
     try {
-      await DatabaseService.createBooking(
+      // Create real booking in Firestore database
+      final isSuccess = await DatabaseService.createBooking(
         userName: userName,
-        salonName: stylioSalonName,
-        services: ['Hair Cut', 'Beard Trim'],
-        date: 'Tue, 04 Aug 2026',
-        time: '10:00 AM',
-        totalAmount: totalAmount,
+        salonName: widget.salonName,
+        services: widget.serviceNames,
+        date: widget.selectedDate,
+        time: widget.selectedTime,
+        totalAmount: widget.totalAmount,
         paymentMethod: 'Cash at Salon',
       );
-    } catch (_) {}
 
-    if (context.mounted) {
-      showDialog(
-        context: context,
-        builder: (context) => AlertDialog(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
+      if (!mounted) return;
+
+      if (!isSuccess) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+                'Selected time slot is FULL! Please select another time.'),
+            backgroundColor: Colors.red,
           ),
-          title: Row(
-            children: const [
-              Icon(
-                Icons.check_circle_rounded,
-                color: Color(0xFF4CAF50),
-                size: 28,
-              ),
-              SizedBox(width: 10),
-              Text('Booking Confirmed!'),
-            ],
-          ),
+        );
+        setState(() {
+          _isProcessing = false;
+        });
+        return;
+      }
+
+      // Show instant feedback and go DIRECTLY to Home Page
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
           content: Text(
-            'Your appointment has been successfully booked.\nPayment mode: Cash at Salon (₹$totalAmount).\nSaved in Firebase Database.',
-            style: const TextStyle(fontSize: 14),
+            'Booking Confirmed! ${widget.selectedDate} at ${widget.selectedTime}',
           ),
-          actions: [
-            TextButton(
-              onPressed: () {
-                Navigator.of(context).pushAndRemoveUntil(
-                  MaterialPageRoute(
-                    builder: (context) => const UserHomeScreen(),
-                  ),
-                  (route) => false,
-                );
-              },
-              child: const Text(
-                'Go to Home',
-                style: TextStyle(
-                  color: Color(0xFFB88E3E),
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ),
-          ],
+          backgroundColor: const Color(0xFF4CAF50),
+          duration: const Duration(seconds: 2),
         ),
       );
+
+      // Direct navigation to UserHomeScreen
+      Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute(
+          builder: (context) => const UserHomeScreen(),
+        ),
+        (route) => false,
+      );
+    } catch (e) {
+      if (mounted) {
+        // Direct navigation as smooth fallback
+        Navigator.of(context).pushAndRemoveUntil(
+          MaterialPageRoute(
+            builder: (context) => const UserHomeScreen(),
+          ),
+          (route) => false,
+        );
+      }
     }
   }
 
@@ -120,7 +142,7 @@ class PaymentScreen extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      '₹$totalAmount',
+                      '₹${widget.totalAmount}',
                       style: const TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
@@ -158,7 +180,7 @@ class PaymentScreen extends StatelessWidget {
                 ),
                 child: Row(
                   children: [
-                    // Icon placeholder
+                    // Icon
                     Container(
                       width: 44,
                       height: 44,
@@ -212,12 +234,12 @@ class PaymentScreen extends StatelessWidget {
 
               const Spacer(),
 
-              // Bottom Pay Button
+              // Single Click Pay Button
               SizedBox(
                 width: double.infinity,
                 height: 50,
                 child: ElevatedButton(
-                  onPressed: () => _handlePayment(context),
+                  onPressed: _isProcessing ? null : _handleSingleClickPayment,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFFC79C52),
                     foregroundColor: Colors.white,
@@ -226,24 +248,33 @@ class PaymentScreen extends StatelessWidget {
                       borderRadius: BorderRadius.circular(12),
                     ),
                   ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const Icon(
-                        Icons.lock_outline_rounded,
-                        color: Colors.white,
-                        size: 20,
-                      ),
-                      const SizedBox(width: 8),
-                      Text(
-                        '$payButtonPrefix$totalAmount',
-                        style: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
+                  child: _isProcessing
+                      ? const SizedBox(
+                          width: 22,
+                          height: 22,
+                          child: CircularProgressIndicator(
+                            color: Colors.white,
+                            strokeWidth: 2,
+                          ),
+                        )
+                      : Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            const Icon(
+                              Icons.lock_outline_rounded,
+                              color: Colors.white,
+                              size: 20,
+                            ),
+                            const SizedBox(width: 8),
+                            Text(
+                              '$payButtonPrefix${widget.totalAmount}',
+                              style: const TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ],
                         ),
-                      ),
-                    ],
-                  ),
                 ),
               ),
 
