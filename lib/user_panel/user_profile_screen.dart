@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:stylio_salon_booking/resources/textplaceholder.dart';
 import 'package:stylio_salon_booking/role_selection_screen.dart';
+import 'package:stylio_salon_booking/user_panel/help_support_screen.dart';
 import 'package:stylio_salon_booking/user_panel/my_bookings_screen.dart';
 import 'package:stylio_salon_booking/user_panel/user_home_screen.dart';
 import 'package:stylio_salon_booking/user_panel/user_settings_screen.dart';
@@ -257,7 +258,13 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
               _buildOptionTile(
                 icon: Icons.help_outline_rounded,
                 title: helpAndSupportOption,
-                onTap: () {},
+                onTap: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (context) => const HelpSupportScreen(),
+                    ),
+                  );
+                },
               ),
               const Divider(thickness: 1),
 
