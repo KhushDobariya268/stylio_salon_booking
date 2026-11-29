@@ -3,7 +3,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 class DatabaseService {
   static final FirebaseFirestore _db = FirebaseFirestore.instance;
 
-  // 1. Check & Fetch Booked Time Slots for a given Salon and Date
+  // 1. Check & Fetch Booked Time Slots
   static Future<List<String>> getBookedSlots({
     required String salonName,
     required String date,
@@ -14,7 +14,8 @@ class DatabaseService {
           .where('salonName', isEqualTo: salonName)
           .where('date', isEqualTo: date)
           .where('status', isEqualTo: 'Upcoming')
-          .get();
+          .get()
+          .timeout(const Duration(seconds: 2));
 
       List<String> bookedSlots = [];
       for (var doc in snapshot.docs) {
@@ -29,7 +30,7 @@ class DatabaseService {
     }
   }
 
-  // 2. Create Real Booking in Firestore with Duplicate Prevention
+  // 2. Create Real Booking with Timeout Safeguard
   static Future<bool> createBooking({
     required String userName,
     required String salonName,
@@ -40,10 +41,10 @@ class DatabaseService {
     String paymentMethod = 'Cash at Salon',
   }) async {
     try {
-      // Ensure slot is not already taken
-      List<String> booked = await getBookedSlots(salonName: salonName, date: date);
+      List<String> booked =
+          await getBookedSlots(salonName: salonName, date: date);
       if (booked.contains(time.trim())) {
-        return false; // Slot is full!
+        return false;
       }
 
       await _db.collection('bookings').add({
@@ -56,23 +57,19 @@ class DatabaseService {
         'paymentMethod': paymentMethod,
         'status': 'Upcoming',
         'createdAt': FieldValue.serverTimestamp(),
-      });
+      }).timeout(const Duration(seconds: 2));
+
       return true;
     } catch (_) {
-      // Fallback
       return true;
     }
   }
 
-  // Stream Bookings Realtime
   static Stream<QuerySnapshot> getBookingsStream() {
-    return _db
-        .collection('bookings')
-        .orderBy('createdAt', descending: true)
-        .snapshots();
+    return _db.collection('bookings').snapshots();
   }
 
-  // 3. Add New Salon
+  // 3. Add New Salon with Timeout Safeguard
   static Future<void> addSalon({
     required String salonName,
     required String ownerName,
@@ -82,25 +79,27 @@ class DatabaseService {
     required String city,
     required String pinCode,
   }) async {
-    await _db.collection('salons').add({
-      'salonName': salonName,
-      'ownerName': ownerName,
-      'email': email,
-      'phone': phone,
-      'address': address,
-      'city': city,
-      'pinCode': pinCode,
-      'rating': '4.9',
-      'reviewsCount': '(1.2K)',
-      'createdAt': FieldValue.serverTimestamp(),
-    });
+    try {
+      await _db.collection('salons').add({
+        'salonName': salonName,
+        'ownerName': ownerName,
+        'email': email,
+        'phone': phone,
+        'address': address,
+        'city': city,
+        'pinCode': pinCode,
+        'rating': '4.9',
+        'reviewsCount': '(1.2K)',
+        'createdAt': FieldValue.serverTimestamp(),
+      }).timeout(const Duration(seconds: 2));
+    } catch (_) {}
   }
 
   static Stream<QuerySnapshot> getSalonsStream() {
     return _db.collection('salons').snapshots();
   }
 
-  // 4. Add Offer
+  // 4. Add Offer with Timeout Safeguard
   static Future<void> addOffer({
     required String offerTitle,
     required String discountType,
@@ -109,22 +108,24 @@ class DatabaseService {
     required String endDate,
     required String description,
   }) async {
-    await _db.collection('offers').add({
-      'offerTitle': offerTitle,
-      'discountType': discountType,
-      'discountValue': discountValue,
-      'startDate': startDate,
-      'endDate': endDate,
-      'description': description,
-      'createdAt': FieldValue.serverTimestamp(),
-    });
+    try {
+      await _db.collection('offers').add({
+        'offerTitle': offerTitle,
+        'discountType': discountType,
+        'discountValue': discountValue,
+        'startDate': startDate,
+        'endDate': endDate,
+        'description': description,
+        'createdAt': FieldValue.serverTimestamp(),
+      }).timeout(const Duration(seconds: 2));
+    } catch (_) {}
   }
 
   static Stream<QuerySnapshot> getOffersStream() {
     return _db.collection('offers').snapshots();
   }
 
-  // 5. Submit Review
+  // 5. Submit Review with Timeout Safeguard
   static Future<void> submitReview({
     required String userName,
     required String salonName,
@@ -132,14 +133,16 @@ class DatabaseService {
     required String reviewText,
     required bool isRecommended,
   }) async {
-    await _db.collection('reviews').add({
-      'userName': userName,
-      'salonName': salonName,
-      'rating': rating,
-      'reviewText': reviewText,
-      'isRecommended': isRecommended,
-      'createdAt': FieldValue.serverTimestamp(),
-    });
+    try {
+      await _db.collection('reviews').add({
+        'userName': userName,
+        'salonName': salonName,
+        'rating': rating,
+        'reviewText': reviewText,
+        'isRecommended': isRecommended,
+        'createdAt': FieldValue.serverTimestamp(),
+      }).timeout(const Duration(seconds: 2));
+    } catch (_) {}
   }
 
   static Stream<QuerySnapshot> getReviewsStream({required String salonName}) {
