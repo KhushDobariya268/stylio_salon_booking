@@ -69,7 +69,7 @@ class DatabaseService {
     return _db.collection('bookings').snapshots();
   }
 
-  // 3. Add New Salon with Timeout Safeguard
+  // 3. Add New Salon
   static Future<void> addSalon({
     required String salonName,
     required String ownerName,
@@ -95,11 +95,22 @@ class DatabaseService {
     } catch (_) {}
   }
 
+  // Delete Salon (Admin)
+  static Future<void> deleteSalon(String docId) async {
+    try {
+      await _db
+          .collection('salons')
+          .doc(docId)
+          .delete()
+          .timeout(const Duration(seconds: 2));
+    } catch (_) {}
+  }
+
   static Stream<QuerySnapshot> getSalonsStream() {
     return _db.collection('salons').snapshots();
   }
 
-  // 4. Add Offer with Timeout Safeguard
+  // 4. Add Offer
   static Future<void> addOffer({
     required String offerTitle,
     required String discountType,
@@ -125,7 +136,7 @@ class DatabaseService {
     return _db.collection('offers').snapshots();
   }
 
-  // 5. Submit Review with Timeout Safeguard
+  // 5. Submit Review
   static Future<void> submitReview({
     required String userName,
     required String salonName,

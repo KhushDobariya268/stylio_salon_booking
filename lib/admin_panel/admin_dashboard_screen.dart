@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:stylio_salon_booking/admin_panel/add_salon_screen.dart';
 import 'package:stylio_salon_booking/admin_panel/admin_bookings_screen.dart';
 import 'package:stylio_salon_booking/admin_panel/admin_more_screen.dart';
 import 'package:stylio_salon_booking/admin_panel/admin_profile_screen.dart';
+import 'package:stylio_salon_booking/admin_panel/admin_salons_screen.dart';
 import 'package:stylio_salon_booking/admin_panel/admin_users_screen.dart';
 import 'package:stylio_salon_booking/resources/imagestring.dart';
 import 'package:stylio_salon_booking/resources/textplaceholder.dart';
@@ -190,7 +190,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                     onTap: () {
                       Navigator.of(context).push(
                         MaterialPageRoute(
-                          builder: (context) => const AddSalonScreen(),
+                          builder: (context) => const AdminSalonsScreen(),
                         ),
                       );
                     },
@@ -332,7 +332,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
             if (index == 1) {
               Navigator.of(context).push(
                 MaterialPageRoute(
-                  builder: (context) => const AddSalonScreen(),
+                  builder: (context) => const AdminSalonsScreen(),
                 ),
               );
             } else if (index == 2) {
