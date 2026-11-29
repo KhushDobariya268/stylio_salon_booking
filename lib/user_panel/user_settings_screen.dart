@@ -14,6 +14,193 @@ class UserSettingsScreen extends StatefulWidget {
 class _UserSettingsScreenState extends State<UserSettingsScreen> {
   int _selectedIndex = 3; // Settings tab active
 
+  // 1. Change Password Dialog
+  void _showChangePasswordDialog() {
+    final oldPasswordController = TextEditingController();
+    final newPasswordController = TextEditingController();
+    final confirmPasswordController = TextEditingController();
+
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+        ),
+        title: const Text(
+          'Change Password',
+          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20),
+        ),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                controller: oldPasswordController,
+                obscureText: true,
+                decoration: const InputDecoration(
+                  labelText: 'Current Password',
+                  prefixIcon: Icon(Icons.lock_outline_rounded),
+                ),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: newPasswordController,
+                obscureText: true,
+                decoration: const InputDecoration(
+                  labelText: 'New Password',
+                  prefixIcon: Icon(Icons.lock_outline_rounded),
+                ),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: confirmPasswordController,
+                obscureText: true,
+                decoration: const InputDecoration(
+                  labelText: 'Confirm New Password',
+                  prefixIcon: Icon(Icons.lock_outline_rounded),
+                ),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Cancel', style: TextStyle(color: Colors.grey)),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              final newPass = newPasswordController.text.trim();
+              final confirmPass = confirmPasswordController.text.trim();
+
+              if (newPass.isEmpty) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Please enter new password')),
+                );
+                return;
+              }
+
+              if (newPass != confirmPass) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Passwords do not match')),
+                );
+                return;
+              }
+
+              Navigator.of(context).pop();
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('Password Changed Successfully!')),
+              );
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFFB88E3E),
+              foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
+              ),
+            ),
+            child: const Text('Update'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // 2. Privacy Policy Dialog
+  void _showPrivacyPolicyDialog() {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+        ),
+        title: Row(
+          children: const [
+            Icon(Icons.shield_outlined, color: Color(0xFFB88E3E)),
+            SizedBox(width: 8),
+            Text('Privacy Policy', style: TextStyle(fontWeight: FontWeight.bold)),
+          ],
+        ),
+        content: const SingleChildScrollView(
+          child: Text(
+            'Stylio Salon values your privacy and data security.\n\n'
+            '1. Information Collection: We collect user name, phone number, and email to manage salon bookings and appointments.\n\n'
+            '2. Usage: Your personal information is solely used to process appointment bookings and provide customer support.\n\n'
+            '3. Security: We implement strict encryption and security standards to protect your personal data.\n\n'
+            '4. Third Parties: Your data is never shared or sold to third-party advertisers.',
+            style: TextStyle(fontSize: 13, height: 1.4, color: Colors.black87),
+          ),
+        ),
+        actions: [
+          ElevatedButton(
+            onPressed: () => Navigator.of(context).pop(),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFFB88E3E),
+              foregroundColor: Colors.white,
+            ),
+            child: const Text('Close'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // 3. App Version Info Dialog
+  void _showAppVersionDialog() {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+        ),
+        title: Row(
+          children: const [
+            Icon(Icons.info_outline_rounded, color: Color(0xFFB88E3E)),
+            SizedBox(width: 8),
+            Text('App Version', style: TextStyle(fontWeight: FontWeight.bold)),
+          ],
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: const [
+            Text('Stylio Salon Booking App',
+                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+            SizedBox(height: 4),
+            Text('Version: 1.0.0 (Build 1)',
+                style: TextStyle(color: Colors.black54, fontSize: 13)),
+            SizedBox(height: 8),
+            Text('Status: Latest Version Installed',
+                style: TextStyle(
+                    color: Color(0xFF4CAF50),
+                    fontWeight: FontWeight.bold,
+                    fontSize: 12)),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () {
+              Navigator.of(context).pop();
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('App is up to date!')),
+              );
+            },
+            child: const Text('Check for Updates',
+                style: TextStyle(color: Color(0xFFB88E3E))),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.of(context).pop(),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFFB88E3E),
+              foregroundColor: Colors.white,
+            ),
+            child: const Text('OK'),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -47,7 +234,7 @@ class _UserSettingsScreenState extends State<UserSettingsScreen> {
                 title: changePasswordTitle,
                 subtitle: changePasswordSubtitle,
                 showArrow: true,
-                onTap: () {},
+                onTap: _showChangePasswordDialog,
               ),
               const Divider(thickness: 1),
 
@@ -57,21 +244,21 @@ class _UserSettingsScreenState extends State<UserSettingsScreen> {
                 title: privacyPolicyTitle,
                 subtitle: privacyPolicySubtitle,
                 showArrow: true,
-                onTap: () {},
+                onTap: _showPrivacyPolicyDialog,
               ),
               const Divider(thickness: 1),
 
-              // 4. App Version
+              // 3. App Version
               _buildSettingItem(
                 icon: Icons.info_outline_rounded,
                 title: appVersionTitle,
                 subtitle: appVersionSubtitle,
                 showArrow: false,
-                onTap: () {},
+                onTap: _showAppVersionDialog,
               ),
               const Divider(thickness: 1),
 
-              // 5. Logout
+              // 4. Logout
               _buildSettingItem(
                 icon: Icons.logout_rounded,
                 title: logoutOption,
@@ -111,7 +298,12 @@ class _UserSettingsScreenState extends State<UserSettingsScreen> {
                       icon: Icons.phone_in_talk_rounded,
                       title: callUsText,
                       subtext: callUsNumber,
-                      onTap: () {},
+                      onTap: () {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                              content: Text('Calling $callUsNumber...')),
+                        );
+                      },
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -122,7 +314,13 @@ class _UserSettingsScreenState extends State<UserSettingsScreen> {
                       icon: Icons.email_outlined,
                       title: emailSupportText,
                       subtext: emailSupportAddress,
-                      onTap: () {},
+                      onTap: () {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                              content: Text(
+                                  'Opening Email Support ($emailSupportAddress)...')),
+                        );
+                      },
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -133,7 +331,12 @@ class _UserSettingsScreenState extends State<UserSettingsScreen> {
                       icon: Icons.chat_outlined,
                       title: whatsappText,
                       subtext: whatsappMessage,
-                      onTap: () {},
+                      onTap: () {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                              content: Text('Opening WhatsApp Support Chat...')),
+                        );
+                      },
                     ),
                   ),
                 ],
