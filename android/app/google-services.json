@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "105610100007",
+    "project_id": "stylio-salon-booking-1a3bd",
+    "storage_bucket": "stylio-salon-booking-1a3bd.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:105610100007:android:5aeb2e7a08acd84a103d02",
+        "android_client_info": {
+          "package_name": "com.example.stylio_salon_booking"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCNlkT5q9PPmwcoilo4QWB6OCM0AxpoMIg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

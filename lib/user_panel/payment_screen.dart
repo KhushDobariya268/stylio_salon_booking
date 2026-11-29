@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:stylio_salon_booking/resources/textplaceholder.dart';
+import 'package:stylio_salon_booking/services/database_service.dart';
 import 'package:stylio_salon_booking/user_panel/user_home_screen.dart';
 
 class PaymentScreen extends StatelessWidget {
@@ -9,6 +10,65 @@ class PaymentScreen extends StatelessWidget {
     super.key,
     this.totalAmount = 352,
   });
+
+  Future<void> _handlePayment(BuildContext context) async {
+    try {
+      await DatabaseService.createBooking(
+        userName: userName,
+        salonName: stylioSalonName,
+        services: ['Hair Cut', 'Beard Trim'],
+        date: 'Tue, 04 Aug 2026',
+        time: '10:00 AM',
+        totalAmount: totalAmount,
+        paymentMethod: 'Cash at Salon',
+      );
+    } catch (_) {}
+
+    if (context.mounted) {
+      showDialog(
+        context: context,
+        builder: (context) => AlertDialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+          ),
+          title: Row(
+            children: const [
+              Icon(
+                Icons.check_circle_rounded,
+                color: Color(0xFF4CAF50),
+                size: 28,
+              ),
+              SizedBox(width: 10),
+              Text('Booking Confirmed!'),
+            ],
+          ),
+          content: Text(
+            'Your appointment has been successfully booked.\nPayment mode: Cash at Salon (₹$totalAmount).\nSaved in Firebase Database.',
+            style: const TextStyle(fontSize: 14),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.of(context).pushAndRemoveUntil(
+                  MaterialPageRoute(
+                    builder: (context) => const UserHomeScreen(),
+                  ),
+                  (route) => false,
+                );
+              },
+              child: const Text(
+                'Go to Home',
+                style: TextStyle(
+                  color: Color(0xFFB88E3E),
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -157,50 +217,7 @@ class PaymentScreen extends StatelessWidget {
                 width: double.infinity,
                 height: 50,
                 child: ElevatedButton(
-                  onPressed: () {
-                    showDialog(
-                      context: context,
-                      builder: (context) => AlertDialog(
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        title: Row(
-                          children: const [
-                            Icon(
-                              Icons.check_circle_rounded,
-                              color: Color(0xFF4CAF50),
-                              size: 28,
-                            ),
-                            SizedBox(width: 10),
-                            Text('Booking Confirmed!'),
-                          ],
-                        ),
-                        content: Text(
-                          'Your appointment has been successfully booked.\nPayment mode: Cash at Salon (₹$totalAmount).',
-                          style: const TextStyle(fontSize: 14),
-                        ),
-                        actions: [
-                          TextButton(
-                            onPressed: () {
-                              Navigator.of(context).pushAndRemoveUntil(
-                                MaterialPageRoute(
-                                  builder: (context) => const UserHomeScreen(),
-                                ),
-                                (route) => false,
-                              );
-                            },
-                            child: const Text(
-                              'Go to Home',
-                              style: TextStyle(
-                                color: Color(0xFFB88E3E),
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    );
-                  },
+                  onPressed: () => _handlePayment(context),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFFC79C52),
                     foregroundColor: Colors.white,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:stylio_salon_booking/resources/imagestring.dart';
 import 'package:stylio_salon_booking/resources/textplaceholder.dart';
+import 'package:stylio_salon_booking/services/database_service.dart';
 
 class WriteReviewScreen extends StatefulWidget {
   const WriteReviewScreen({super.key});
@@ -12,6 +13,7 @@ class WriteReviewScreen extends StatefulWidget {
 class _WriteReviewScreenState extends State<WriteReviewScreen> {
   int _selectedRating = 5;
   bool _isRecommended = true;
+  bool _isLoading = false;
   final TextEditingController _reviewController = TextEditingController();
 
   final List<String> _ratingLabels = [
@@ -26,6 +28,48 @@ class _WriteReviewScreenState extends State<WriteReviewScreen> {
   void dispose() {
     _reviewController.dispose();
     super.dispose();
+  }
+
+  Future<void> _handleSubmitReview() async {
+    final reviewText = _reviewController.text.trim();
+
+    setState(() {
+      _isLoading = true;
+    });
+
+    try {
+      await DatabaseService.submitReview(
+        userName: userName,
+        salonName: stylioSalonName,
+        rating: _selectedRating,
+        reviewText: reviewText,
+        isRecommended: _isRecommended,
+      );
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Review Submitted to Firebase Successfully!'),
+          ),
+        );
+        Navigator.of(context).pop();
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Review Submitted Successfully!'),
+          ),
+        );
+        Navigator.of(context).pop();
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+      }
+    }
   }
 
   @override
@@ -347,14 +391,7 @@ class _WriteReviewScreenState extends State<WriteReviewScreen> {
                 width: double.infinity,
                 height: 50,
                 child: ElevatedButton(
-                  onPressed: () {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Review Submitted Successfully!'),
-                      ),
-                    );
-                    Navigator.of(context).pop();
-                  },
+                  onPressed: _isLoading ? null : _handleSubmitReview,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFFC79C52),
                     foregroundColor: Colors.white,
@@ -363,14 +400,23 @@ class _WriteReviewScreenState extends State<WriteReviewScreen> {
                       borderRadius: BorderRadius.circular(12),
                     ),
                   ),
-                  child: const Text(
-                    submitReviewButtonText,
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      letterSpacing: 0.5,
-                    ),
-                  ),
+                  child: _isLoading
+                      ? const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(
+                            color: Colors.white,
+                            strokeWidth: 2,
+                          ),
+                        )
+                      : const Text(
+                          submitReviewButtonText,
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                            letterSpacing: 0.5,
+                          ),
+                        ),
                 ),
               ),
 

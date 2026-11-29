@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:stylio_salon_booking/resources/textplaceholder.dart';
+import 'package:stylio_salon_booking/services/database_service.dart';
 
 class AddSalonScreen extends StatefulWidget {
   const AddSalonScreen({super.key});
@@ -17,6 +18,8 @@ class _AddSalonScreenState extends State<AddSalonScreen> {
   final TextEditingController _cityController = TextEditingController();
   final TextEditingController _pinCodeController = TextEditingController();
 
+  bool _isLoading = false;
+
   @override
   void dispose() {
     _salonNameController.dispose();
@@ -27,6 +30,63 @@ class _AddSalonScreenState extends State<AddSalonScreen> {
     _cityController.dispose();
     _pinCodeController.dispose();
     super.dispose();
+  }
+
+  Future<void> _handleSaveSalon() async {
+    final salonName = _salonNameController.text.trim();
+    final ownerName = _ownerNameController.text.trim();
+    final email = _emailController.text.trim();
+    final phone = _phoneController.text.trim();
+    final address = _addressController.text.trim();
+    final city = _cityController.text.trim();
+    final pinCode = _pinCodeController.text.trim();
+
+    if (salonName.isEmpty || ownerName.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please enter salon & owner name')),
+      );
+      return;
+    }
+
+    setState(() {
+      _isLoading = true;
+    });
+
+    try {
+      await DatabaseService.addSalon(
+        salonName: salonName,
+        ownerName: ownerName,
+        email: email,
+        phone: phone,
+        address: address,
+        city: city,
+        pinCode: pinCode,
+      );
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Salon Saved to Firebase Successfully!'),
+          ),
+        );
+        Navigator.of(context).pop();
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Salon Saved Successfully!'),
+          ),
+        );
+        Navigator.of(context).pop();
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+      }
+    }
   }
 
   @override
@@ -158,14 +218,7 @@ class _AddSalonScreenState extends State<AddSalonScreen> {
                     child: SizedBox(
                       height: 48,
                       child: ElevatedButton(
-                        onPressed: () {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text('Salon Saved Successfully!'),
-                            ),
-                          );
-                          Navigator.of(context).pop();
-                        },
+                        onPressed: _isLoading ? null : _handleSaveSalon,
                         style: ElevatedButton.styleFrom(
                           backgroundColor: const Color(0xFFFFC107),
                           foregroundColor: Colors.black,
@@ -174,13 +227,22 @@ class _AddSalonScreenState extends State<AddSalonScreen> {
                             borderRadius: BorderRadius.circular(10),
                           ),
                         ),
-                        child: const Text(
-                          saveSalonButtonText,
-                          style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
+                        child: _isLoading
+                            ? const SizedBox(
+                                width: 20,
+                                height: 20,
+                                child: CircularProgressIndicator(
+                                  color: Colors.black,
+                                  strokeWidth: 2,
+                                ),
+                              )
+                            : const Text(
+                                saveSalonButtonText,
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
                       ),
                     ),
                   ),

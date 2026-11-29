@@ -4,7 +4,7 @@
 const String appTitle = 'Stylio';
 const String splashWelcome = 'Welcome,\n';
 const String splashToStylio = 'To Stylio Salon';
-const String splashSwapAndLogin = 'Swap and Login';
+const String splashSwapAndLogin = 'Tap Arrow and Select Your Role';
 
 // Role Selection Screen
 const String roleWelcomeBack = 'Welcome Back ';
@@ -42,7 +42,7 @@ const String enterYourEmailHint = 'Enter Your Email';
 const String sendLinkButtonText = 'Send Link';
 
 // User Dashboard / Home Screen
-const String userGreeting = 'Good Morning, Khush 👋\n';
+const String userGreeting = 'Good Morning, Khush \n';
 const String findSalonTagline = 'Find Your Perfect\nSalon Experience';
 const String searchSalonsHint = 'Search salons, services...';
 const String todaysOffersHeader = "Today's Offers";
@@ -156,7 +156,7 @@ const String applyFilterText = 'Apply Filter';
 const String twoSelectedText = '2 Selected';
 
 // Admin Panel Text Placeholders
-const String welcomeBackAdmin = 'Welcome back, Admin 👋';
+const String welcomeBackAdmin = 'Welcome back, Admin ';
 const String stylioSalonAdmin = 'Stylio Salon Admin';
 const String adminTagline = 'Manage salons, users,\nbookings & grow your business.';
 const String overviewHeader = 'Overview';

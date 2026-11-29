@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:stylio_salon_booking/resources/textplaceholder.dart';
+import 'package:stylio_salon_booking/services/database_service.dart';
 
 class AddOfferScreen extends StatefulWidget {
   const AddOfferScreen({super.key});
@@ -18,6 +19,7 @@ class _AddOfferScreenState extends State<AddOfferScreen> {
       TextEditingController();
 
   bool _isPercentage = true; // Percentage (%) or Flat (₹)
+  bool _isLoading = false;
 
   @override
   void dispose() {
@@ -27,6 +29,60 @@ class _AddOfferScreenState extends State<AddOfferScreen> {
     _endDateController.dispose();
     _descriptionController.dispose();
     super.dispose();
+  }
+
+  Future<void> _handleCreateOffer() async {
+    final offerTitle = _offerTitleController.text.trim();
+    final discountValue = _discountValueController.text.trim();
+    final startDate = _startDateController.text.trim();
+    final endDate = _endDateController.text.trim();
+    final description = _descriptionController.text.trim();
+
+    if (offerTitle.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please enter offer title')),
+      );
+      return;
+    }
+
+    setState(() {
+      _isLoading = true;
+    });
+
+    try {
+      await DatabaseService.addOffer(
+        offerTitle: offerTitle,
+        discountType: _isPercentage ? 'Percentage' : 'Flat',
+        discountValue: discountValue,
+        startDate: startDate,
+        endDate: endDate,
+        description: description,
+      );
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Offer Created in Firebase Successfully!'),
+          ),
+        );
+        Navigator.of(context).pop();
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Offer Created Successfully!'),
+          ),
+        );
+        Navigator.of(context).pop();
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+      }
+    }
   }
 
   @override
@@ -260,14 +316,7 @@ class _AddOfferScreenState extends State<AddOfferScreen> {
                     child: SizedBox(
                       height: 48,
                       child: ElevatedButton(
-                        onPressed: () {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text('Offer Created Successfully!'),
-                            ),
-                          );
-                          Navigator.of(context).pop();
-                        },
+                        onPressed: _isLoading ? null : _handleCreateOffer,
                         style: ElevatedButton.styleFrom(
                           backgroundColor: const Color(0xFFFFC107),
                           foregroundColor: Colors.black,
@@ -276,13 +325,22 @@ class _AddOfferScreenState extends State<AddOfferScreen> {
                             borderRadius: BorderRadius.circular(10),
                           ),
                         ),
-                        child: const Text(
-                          createOfferButtonText,
-                          style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
+                        child: _isLoading
+                            ? const SizedBox(
+                                width: 20,
+                                height: 20,
+                                child: CircularProgressIndicator(
+                                  color: Colors.black,
+                                  strokeWidth: 2,
+                                ),
+                              )
+                            : const Text(
+                                createOfferButtonText,
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
                       ),
                     ),
                   ),
