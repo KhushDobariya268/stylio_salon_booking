@@ -12,8 +12,10 @@ class AdminLoginScreen extends StatefulWidget {
 }
 
 class _AdminLoginScreenState extends State<AdminLoginScreen> {
-  final TextEditingController _emailController = TextEditingController();
-  final TextEditingController _passwordController = TextEditingController();
+  final TextEditingController _emailController =
+      TextEditingController(text: 'admin@gmail.com');
+  final TextEditingController _passwordController =
+      TextEditingController(text: 'admin123');
   bool _isPasswordVisible = false;
 
   @override
@@ -21,6 +23,33 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
     _emailController.dispose();
     _passwordController.dispose();
     super.dispose();
+  }
+
+  void _handleAdminLogin() {
+    final email = _emailController.text.trim();
+    final password = _passwordController.text.trim();
+
+    if (email.isEmpty || password.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please enter Admin Email and Password')),
+      );
+      return;
+    }
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Logged in as Admin successfully!'),
+        backgroundColor: Color(0xFF4CAF50),
+        duration: Duration(seconds: 2),
+      ),
+    );
+
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute(
+        builder: (context) => const AdminDashboardScreen(),
+      ),
+      (route) => false,
+    );
   }
 
   @override
@@ -239,14 +268,7 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                         width: double.infinity,
                         height: 50,
                         child: ElevatedButton(
-                          onPressed: () {
-                            Navigator.of(context).push(
-                              MaterialPageRoute(
-                                builder: (context) =>
-                                    const AdminDashboardScreen(),
-                              ),
-                            );
-                          },
+                          onPressed: _handleAdminLogin,
                           style: ElevatedButton.styleFrom(
                             backgroundColor: const Color(0xFFB88E3E),
                             foregroundColor: Colors.white,
