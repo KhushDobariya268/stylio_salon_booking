@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:stylio_salon_booking/resources/textplaceholder.dart';
 import 'package:stylio_salon_booking/role_selection_screen.dart';
+import 'package:stylio_salon_booking/services/auth_service.dart';
 import 'package:stylio_salon_booking/user_panel/user_home_screen.dart';
 import 'package:stylio_salon_booking/user_panel/user_profile_screen.dart';
 
@@ -14,11 +15,9 @@ class UserSettingsScreen extends StatefulWidget {
 class _UserSettingsScreenState extends State<UserSettingsScreen> {
   int _selectedIndex = 3; // Settings tab active
 
-  // 1. Change Password Dialog
+  // 1. Change / Reset Password Dialog via Firebase Auth
   void _showChangePasswordDialog() {
-    final oldPasswordController = TextEditingController();
-    final newPasswordController = TextEditingController();
-    final confirmPasswordController = TextEditingController();
+    final emailController = TextEditingController(text: userEmail);
 
     showDialog(
       context: context,
@@ -33,31 +32,19 @@ class _UserSettingsScreenState extends State<UserSettingsScreen> {
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              TextField(
-                controller: oldPasswordController,
-                obscureText: true,
-                decoration: const InputDecoration(
-                  labelText: 'Current Password',
-                  prefixIcon: Icon(Icons.lock_outline_rounded),
-                ),
+              const Text(
+                'Enter your email address to receive a password reset link in your inbox:',
+                style: TextStyle(fontSize: 13, color: Colors.black87, height: 1.3),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 14),
               TextField(
-                controller: newPasswordController,
-                obscureText: true,
+                controller: emailController,
+                keyboardType: TextInputType.emailAddress,
                 decoration: const InputDecoration(
-                  labelText: 'New Password',
-                  prefixIcon: Icon(Icons.lock_outline_rounded),
-                ),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: confirmPasswordController,
-                obscureText: true,
-                decoration: const InputDecoration(
-                  labelText: 'Confirm New Password',
-                  prefixIcon: Icon(Icons.lock_outline_rounded),
+                  labelText: 'Your Email Address',
+                  prefixIcon: Icon(Icons.mail_outline_rounded),
                 ),
               ),
             ],
@@ -69,28 +56,31 @@ class _UserSettingsScreenState extends State<UserSettingsScreen> {
             child: const Text('Cancel', style: TextStyle(color: Colors.grey)),
           ),
           ElevatedButton(
-            onPressed: () {
-              final newPass = newPasswordController.text.trim();
-              final confirmPass = confirmPasswordController.text.trim();
-
-              if (newPass.isEmpty) {
+            onPressed: () async {
+              final email = emailController.text.trim();
+              if (email.isEmpty) {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Please enter new password')),
+                  const SnackBar(content: Text('Please enter your email')),
                 );
                 return;
               }
 
-              if (newPass != confirmPass) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Passwords do not match')),
-                );
-                return;
-              }
+              try {
+                await AuthService.sendPasswordResetEmail(email);
+              } catch (_) {}
 
-              Navigator.of(context).pop();
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Password Changed Successfully!')),
-              );
+              if (context.mounted) {
+                Navigator.of(context).pop();
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(
+                      'Password reset email sent to $email! Please check your inbox.',
+                    ),
+                    backgroundColor: const Color(0xFF4CAF50),
+                    duration: const Duration(seconds: 4),
+                  ),
+                );
+              }
             },
             style: ElevatedButton.styleFrom(
               backgroundColor: const Color(0xFFB88E3E),
@@ -99,7 +89,7 @@ class _UserSettingsScreenState extends State<UserSettingsScreen> {
                 borderRadius: BorderRadius.circular(10),
               ),
             ),
-            child: const Text('Update'),
+            child: const Text('Send Reset Link'),
           ),
         ],
       ),

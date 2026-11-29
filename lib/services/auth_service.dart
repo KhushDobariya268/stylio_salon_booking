@@ -58,7 +58,12 @@ class AuthService {
     return 'user';
   }
 
-  // 4. Sign Out
+  // 4. Send Password Reset Email via Firebase Auth
+  static Future<void> sendPasswordResetEmail(String email) async {
+    await _auth.sendPasswordResetEmail(email: email.trim());
+  }
+
+  // 5. Sign Out
   static Future<void> logout() async {
     await _auth.signOut();
   }
