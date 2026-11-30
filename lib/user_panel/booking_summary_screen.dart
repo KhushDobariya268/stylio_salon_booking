@@ -86,7 +86,7 @@ class BookingSummaryScreen extends StatelessWidget {
                                   ),
                                   SizedBox(width: 4),
                                   Text(
-                                    '4.9 (1.2K)',
+                                    '4.9',
                                     style: TextStyle(
                                       fontSize: 12,
                                       fontWeight: FontWeight.bold,

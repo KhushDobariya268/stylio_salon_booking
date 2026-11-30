@@ -88,8 +88,8 @@ class DatabaseService {
         'address': address,
         'city': city,
         'pinCode': pinCode,
-        'rating': '4.9',
-        'reviewsCount': '(1.2K)',
+        'rating': '5.0',
+        'reviewsCount': '(0)',
         'createdAt': FieldValue.serverTimestamp(),
       }).timeout(const Duration(seconds: 2));
     } catch (_) {}
