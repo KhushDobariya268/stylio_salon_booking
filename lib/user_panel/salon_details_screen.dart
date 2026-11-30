@@ -1,6 +1,8 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:stylio_salon_booking/resources/imagestring.dart';
 import 'package:stylio_salon_booking/resources/textplaceholder.dart';
+import 'package:stylio_salon_booking/services/database_service.dart';
 import 'package:stylio_salon_booking/user_panel/select_services_screen.dart';
 import 'package:stylio_salon_booking/user_panel/write_review_screen.dart';
 
@@ -16,7 +18,7 @@ class SalonDetailsScreen extends StatefulWidget {
     this.salonName = stylioSalonName,
     this.imagePath = stylioSalonImage,
     this.rating = "4.9",
-    this.reviewsCount = "(1.2K)",
+    this.reviewsCount = "(0)",
     this.location = stylioLocation,
   });
 
@@ -34,7 +36,6 @@ class _SalonDetailsScreenState extends State<SalonDetailsScreen> {
     galleryTabTitle
   ];
 
-  // Gallery images list from imagestring.dart
   final List<String> _galleryImages = [
     'assets/images/stylio_Salon_gallery_image1.jpeg',
     'assets/images/stylio_Salon_gallery_image2.jpeg',
@@ -52,7 +53,7 @@ class _SalonDetailsScreenState extends State<SalonDetailsScreen> {
         top: false,
         child: Column(
           children: [
-            // Long Cover Image Header with Back Button
+            // Header Cover Image
             Stack(
               children: [
                 SizedBox(
@@ -80,7 +81,7 @@ class _SalonDetailsScreenState extends State<SalonDetailsScreen> {
               ],
             ),
 
-            // Salon Info Section (Perfect Alignment)
+            // Salon Header Info
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
               child: Column(
@@ -129,7 +130,7 @@ class _SalonDetailsScreenState extends State<SalonDetailsScreen> {
               ),
             ),
 
-            // Tab Bar (About | Services | Reviews | Gallery)
+            // Tab Bar
             Container(
               decoration: BoxDecoration(
                 border: Border(
@@ -180,7 +181,7 @@ class _SalonDetailsScreenState extends State<SalonDetailsScreen> {
               ),
             ),
 
-            // Tab Content Area (Scrollable)
+            // Tab Content
             Expanded(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.all(16.0),
@@ -263,7 +264,6 @@ class _SalonDetailsScreenState extends State<SalonDetailsScreen> {
     }
   }
 
-  // 1. About Tab
   Widget _buildAboutTab() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -307,7 +307,6 @@ class _SalonDetailsScreenState extends State<SalonDetailsScreen> {
     );
   }
 
-  // 2. Services Tab
   Widget _buildServicesTab() {
     return Column(
       children: [
@@ -357,26 +356,60 @@ class _SalonDetailsScreenState extends State<SalonDetailsScreen> {
     );
   }
 
-  // 3. Reviews Tab
+  // Live Firestore Reviews Stream
   Widget _buildReviewsTab() {
-    return Column(
-      children: [
-        _buildReviewCard(
-          name: 'Khush Patel',
-          comment:
-              'Great Experience! Very Professional! Staff and Clean Enviornment.',
-        ),
-        const SizedBox(height: 12),
-        _buildReviewCard(
-          name: 'Viraj Vaja',
-          comment:
-              'Loved The Haircut and Service, Highly Recommended!',
-        ),
-      ],
+    return StreamBuilder<QuerySnapshot>(
+      stream: DatabaseService.getReviewsStream(salonName: widget.salonName),
+      builder: (context, snapshot) {
+        final List<Widget> reviewCards = [];
+
+        if (snapshot.hasData && snapshot.data!.docs.isNotEmpty) {
+          for (var doc in snapshot.data!.docs) {
+            final data = doc.data() as Map<String, dynamic>;
+            final uName = data['userName'] ?? 'User';
+            final comment = data['reviewText'] ?? '';
+            final ratingVal = (data['rating'] is int) ? data['rating'] : 5;
+
+            reviewCards.add(
+              _buildReviewCard(
+                name: uName,
+                comment: comment,
+                ratingCount: ratingVal,
+              ),
+            );
+            reviewCards.add(const SizedBox(height: 12));
+          }
+        }
+
+        // Default Reviews
+        reviewCards.add(
+          _buildReviewCard(
+            name: 'Khush Patel',
+            comment:
+                'Great Experience! Very Professional! Staff and Clean Enviornment.',
+            ratingCount: 5,
+          ),
+        );
+        reviewCards.add(const SizedBox(height: 12));
+
+        reviewCards.add(
+          _buildReviewCard(
+            name: 'Viraj Vaja',
+            comment: 'Loved The Haircut and Service, Highly Recommended!',
+            ratingCount: 5,
+          ),
+        );
+
+        return Column(children: reviewCards);
+      },
     );
   }
 
-  Widget _buildReviewCard({required String name, required String comment}) {
+  Widget _buildReviewCard({
+    required String name,
+    required String comment,
+    int ratingCount = 5,
+  }) {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
@@ -415,7 +448,7 @@ class _SalonDetailsScreenState extends State<SalonDetailsScreen> {
                   const SizedBox(height: 2),
                   Row(
                     children: List.generate(
-                      5,
+                      ratingCount,
                       (index) => const Icon(
                         Icons.star_rounded,
                         color: Color(0xFFFFC107),
@@ -441,7 +474,6 @@ class _SalonDetailsScreenState extends State<SalonDetailsScreen> {
     );
   }
 
-  // 4. Gallery Tab
   Widget _buildGalleryTab() {
     return GridView.builder(
       shrinkWrap: true,

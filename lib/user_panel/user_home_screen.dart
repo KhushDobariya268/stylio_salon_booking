@@ -281,9 +281,9 @@ class _UserHomeScreenState extends State<UserHomeScreen> {
                       final data = doc.data() as Map<String, dynamic>;
                       final sName = data['salonName'] ?? 'New Salon';
                       final sAddress = data['address'] ?? 'Rajkot';
-                      final sRating = data['rating']?.toString() ?? '4.9';
+                      final sRating = data['rating']?.toString() ?? '5.0';
                       final sReviews =
-                          data['reviewsCount']?.toString() ?? '(1.2K)';
+                          data['reviewsCount']?.toString() ?? '(0)';
 
                       salonWidgets.add(
                         Padding(
