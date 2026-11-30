@@ -49,7 +49,7 @@ class _WriteReviewScreenState extends State<WriteReviewScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('Review Submitted to Firebase Successfully!'),
+            content: Text('Review Submitted Successfully!'),
           ),
         );
         Navigator.of(context).pop();
@@ -159,7 +159,7 @@ class _WriteReviewScreenState extends State<WriteReviewScreen> {
                               ),
                               SizedBox(width: 2),
                               Text(
-                                '4.9 (1.2K)',
+                                '4.9 (0)',
                                 style: TextStyle(
                                   fontSize: 11,
                                   fontWeight: FontWeight.bold,

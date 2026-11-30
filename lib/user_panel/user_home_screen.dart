@@ -316,7 +316,7 @@ class _UserHomeScreenState extends State<UserHomeScreen> {
                       imagePath: stylioSalonImage,
                       title: stylioSalonName,
                       rating: '4.9',
-                      reviews: '(1.2K)',
+                      reviews: '(0)',
                       address: stylioLocation,
                       price: '₹199 onwards',
                       onBookTap: () {
@@ -324,7 +324,7 @@ class _UserHomeScreenState extends State<UserHomeScreen> {
                           title: stylioSalonName,
                           imagePath: stylioSalonImage,
                           rating: '4.9',
-                          reviews: '(1.2K)',
+                          reviews: '(0)',
                           address: stylioLocation,
                         );
                       },
@@ -337,7 +337,7 @@ class _UserHomeScreenState extends State<UserHomeScreen> {
                       imagePath: maeManeSalonImage,
                       title: maeManeSalonName,
                       rating: '4.8',
-                      reviews: '(856)',
+                      reviews: '(0)',
                       address: maeManeLocation,
                       price: '₹149 onwards',
                       onBookTap: () {
@@ -345,7 +345,7 @@ class _UserHomeScreenState extends State<UserHomeScreen> {
                           title: maeManeSalonName,
                           imagePath: maeManeSalonImage,
                           rating: '4.8',
-                          reviews: '(856)',
+                          reviews: '(0)',
                           address: maeManeLocation,
                         );
                       },
