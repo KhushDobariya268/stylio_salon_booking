@@ -24,9 +24,9 @@ dev_dependencies:
 flutter_launcher_icons:
   android: true
   ios: true
-  image_path: "assets/images/stylio_Salon.jpeg"
+  image_path: "assets/images/Stylio_Logo.png"
   adaptive_icon_background: "#FFFFFF"
-  adaptive_icon_foreground: "assets/images/stylio_Salon.jpeg"
+  adaptive_icon_foreground: "assets/images/Stylio_Logo.png"
 
 flutter:
   uses-material-design: true
