@@ -37,7 +37,7 @@ class _SplashScreenState extends State<SplashScreen> {
     return Scaffold(
       body: Stack(
         children: [
-          // Background Image (Stylio salon logo background)
+          // Background Image
           Positioned.fill(
             child: Image.asset(
               i1,
@@ -45,12 +45,12 @@ class _SplashScreenState extends State<SplashScreen> {
             ),
           ),
 
-          // Content Overlay matching the Stylio logo design
+          // Content Overlay
           SafeArea(
             child: Column(
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
-                // Welcome Box Card with Stylio Logo
+                // Welcome Box Card (Tappable)
                 GestureDetector(
                   onTap: _navigateToRoleSelection,
                   child: Container(
@@ -61,7 +61,7 @@ class _SplashScreenState extends State<SplashScreen> {
                       vertical: 20.0,
                     ),
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.90),
+                      color: Colors.white.withValues(alpha: 0.85),
                       borderRadius: BorderRadius.circular(20.0),
                       boxShadow: [
                         BoxShadow(
@@ -71,99 +71,56 @@ class _SplashScreenState extends State<SplashScreen> {
                         ),
                       ],
                     ),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        // Stylio Logo Badge Header
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: const [
-                            Icon(
-                              Icons.content_cut_rounded,
-                              color: Color(0xFFB88E3E),
-                              size: 28,
+                    child: RichText(
+                      text: const TextSpan(
+                        children: [
+                          TextSpan(
+                            text: splashWelcome,
+                            style: TextStyle(
+                              fontSize: 24,
+                              fontWeight: FontWeight.bold,
+                              color: primaryBlue,
+                              height: 1.3,
                             ),
-                            SizedBox(width: 8),
-                            Text(
-                              'Stylio',
-                              style: TextStyle(
-                                fontSize: 28,
-                                fontWeight: FontWeight.bold,
-                                color: Color(0xFFB88E3E),
-                                letterSpacing: 1.2,
-                              ),
+                          ),
+                          TextSpan(
+                            text: 'To ',
+                            style: TextStyle(
+                              fontSize: 20,
+                              fontWeight: FontWeight.w500,
+                              color: textPrimaryColor,
+                              height: 1.3,
                             ),
-                          ],
-                        ),
-
-                        const SizedBox(height: 2),
-
-                        // Stylio Tagline: Find. Compare. Book.
-                        const Text(
-                          'Find. Compare. Book.',
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.black54,
-                            letterSpacing: 1.5,
                           ),
-                        ),
-
-                        const SizedBox(height: 16),
-
-                        RichText(
-                          textAlign: TextAlign.center,
-                          text: const TextSpan(
-                            children: [
-                              TextSpan(
-                                text: splashWelcome,
-                                style: TextStyle(
-                                  fontSize: 22,
-                                  fontWeight: FontWeight.bold,
-                                  color: primaryBlue,
-                                  height: 1.3,
-                                ),
-                              ),
-                              TextSpan(
-                                text: 'To ',
-                                style: TextStyle(
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.w500,
-                                  color: textPrimaryColor,
-                                  height: 1.3,
-                                ),
-                              ),
-                              TextSpan(
-                                text: appTitle,
-                                style: TextStyle(
-                                  fontSize: 20,
-                                  fontWeight: FontWeight.bold,
-                                  color: primaryBlue,
-                                  height: 1.3,
-                                ),
-                              ),
-                              TextSpan(
-                                text: ' Salon\n',
-                                style: TextStyle(
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.w500,
-                                  color: textPrimaryColor,
-                                  height: 1.3,
-                                ),
-                              ),
-                              TextSpan(
-                                text: splashSwapAndLogin,
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w400,
-                                  color: textSecondaryColor,
-                                  height: 1.3,
-                                ),
-                              ),
-                            ],
+                          TextSpan(
+                            text: appTitle,
+                            style: TextStyle(
+                              fontSize: 20,
+                              fontWeight: FontWeight.bold,
+                              color: primaryBlue,
+                              height: 1.3,
+                            ),
                           ),
-                        ),
-                      ],
+                          TextSpan(
+                            text: ' Salon\n',
+                            style: TextStyle(
+                              fontSize: 20,
+                              fontWeight: FontWeight.w500,
+                              color: textPrimaryColor,
+                              height: 1.3,
+                            ),
+                          ),
+                          TextSpan(
+                            text: splashSwapAndLogin,
+                            style: TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.w400,
+                              color: textSecondaryColor,
+                              height: 1.3,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
