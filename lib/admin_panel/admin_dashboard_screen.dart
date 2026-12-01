@@ -160,15 +160,14 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
 
               const SizedBox(height: 12),
 
-              // Real-Time Overview Grid Stat Cards (6 Cards)
+              // Pure Real-Time Overview Grid Stat Cards (6 Cards)
               StreamBuilder<QuerySnapshot>(
                 stream: DatabaseService.getBookingsStream(),
                 builder: (context, bookingsSnapshot) {
                   int totalBookingsCount = 0;
                   int totalRevenue = 0;
 
-                  if (bookingsSnapshot.hasData &&
-                      bookingsSnapshot.data!.docs.isNotEmpty) {
+                  if (bookingsSnapshot.hasData) {
                     totalBookingsCount = bookingsSnapshot.data!.docs.length;
                     for (var doc in bookingsSnapshot.data!.docs) {
                       final data = doc.data() as Map<String, dynamic>;
@@ -177,8 +176,6 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                         totalRevenue += amount;
                       } else if (amount != null && amount is num) {
                         totalRevenue += amount.toInt();
-                      } else {
-                        totalRevenue += 352;
                       }
                     }
                   }
@@ -186,17 +183,16 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                   return StreamBuilder<QuerySnapshot>(
                     stream: DatabaseService.getSalonsStream(),
                     builder: (context, salonsSnapshot) {
-                      int salonsCount = 2; // Default 2 featured salons
+                      int salonsCount = 0;
                       if (salonsSnapshot.hasData) {
-                        salonsCount += salonsSnapshot.data!.docs.length;
+                        salonsCount = salonsSnapshot.data!.docs.length;
                       }
 
                       return StreamBuilder<QuerySnapshot>(
                         stream: DatabaseService.getUsersStream(),
                         builder: (context, usersSnapshot) {
-                          int usersCount = 1250;
-                          if (usersSnapshot.hasData &&
-                              usersSnapshot.data!.docs.isNotEmpty) {
+                          int usersCount = 0;
+                          if (usersSnapshot.hasData) {
                             usersCount = usersSnapshot.data!.docs.length;
                           }
 
@@ -242,7 +238,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                                 icon: Icons.calendar_today_outlined,
                                 iconColor: Colors.redAccent,
                                 title: todaysBookingText,
-                                value: '${totalBookingsCount > 0 ? totalBookingsCount : 56}',
+                                value: '$totalBookingsCount',
                                 trend: '+15.4% vs yesterday',
                                 onTap: () {
                                   Navigator.of(context).push(
@@ -257,7 +253,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                                 icon: Icons.account_balance_wallet_outlined,
                                 iconColor: const Color(0xFFC79C52),
                                 title: totalRevenueText,
-                                value: '₹${totalRevenue > 0 ? totalRevenue : 168000}',
+                                value: '₹$totalRevenue',
                                 trend: '+18.2% vs last month',
                                 onTap: () {},
                               ),
@@ -265,7 +261,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                                 icon: Icons.star_outline_rounded,
                                 iconColor: const Color(0xFFFFC107),
                                 title: totalReviewsText,
-                                value: '489',
+                                value: '0',
                                 trend: '+4.2% vs last month',
                                 onTap: () {},
                               ),
@@ -273,7 +269,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                                 icon: Icons.hourglass_empty_rounded,
                                 iconColor: Colors.brown,
                                 title: pendingApprovalsText,
-                                value: '12',
+                                value: '0',
                                 trend: '',
                                 onTap: () {},
                               ),
@@ -319,7 +315,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
 
               const SizedBox(height: 12),
 
-              // Realtime Firestore Bookings Stream in Admin Dashboard
+              // Pure Realtime Firestore Bookings Stream in Admin Dashboard
               StreamBuilder<QuerySnapshot>(
                 stream: DatabaseService.getBookingsStream(),
                 builder: (context, snapshot) {
@@ -362,53 +358,24 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                       );
                       bookingTiles.add(const SizedBox(height: 10));
                     }
+                  } else {
+                    bookingTiles.add(
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(20),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFFFF9EE),
+                          borderRadius: const BorderRadius.all(Radius.circular(12)),
+                          border: Border.all(color: const Color(0xFFE5C07B)),
+                        ),
+                        child: const Text(
+                          'No active bookings in database.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(fontSize: 13, color: Colors.black54),
+                        ),
+                      ),
+                    );
                   }
-
-                  // Default Booking Items
-                  bookingTiles.add(
-                    GestureDetector(
-                      onTap: () {
-                        Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (context) => const AdminBookingsScreen(),
-                          ),
-                        );
-                      },
-                      child: _buildAdminBookingTile(
-                        name: 'Nikhil Verma',
-                        dateTime: '05 Aug, 2026\n11:00 AM',
-                        salonName: "Stylio Men's Salon",
-                        service: 'Hair Cut - Beard Trim',
-                        badgeText: 'Upcoming',
-                        badgeColor: const Color(0xFFFFF3E0),
-                        badgeTextColor: const Color(0xFFE65100),
-                        avatarBgColor: Colors.red.shade400,
-                      ),
-                    ),
-                  );
-                  bookingTiles.add(const SizedBox(height: 10));
-
-                  bookingTiles.add(
-                    GestureDetector(
-                      onTap: () {
-                        Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (context) => const AdminBookingsScreen(),
-                          ),
-                        );
-                      },
-                      child: _buildAdminBookingTile(
-                        name: 'Rahul Patel',
-                        dateTime: '30 July, 2026\n12:00 PM',
-                        salonName: "Stylio Men's Salon",
-                        service: 'Hair - Spa',
-                        badgeText: 'Completed',
-                        badgeColor: const Color(0xFFE8F5E9),
-                        badgeTextColor: const Color(0xFF2E7D32),
-                        avatarBgColor: Colors.teal.shade400,
-                      ),
-                    ),
-                  );
 
                   return Column(children: bookingTiles);
                 },
