@@ -160,7 +160,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
 
               const SizedBox(height: 12),
 
-              // Pure Real-Time Overview Grid Stat Cards (6 Cards)
+              // Overview Grid Stat Cards (6 Cards)
               StreamBuilder<QuerySnapshot>(
                 stream: DatabaseService.getBookingsStream(),
                 builder: (context, bookingsSnapshot) {
@@ -183,9 +183,9 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                   return StreamBuilder<QuerySnapshot>(
                     stream: DatabaseService.getSalonsStream(),
                     builder: (context, salonsSnapshot) {
-                      int salonsCount = 0;
+                      int salonsCount = 2; // 2 Featured Salons + Firestore salons
                       if (salonsSnapshot.hasData) {
-                        salonsCount = salonsSnapshot.data!.docs.length;
+                        salonsCount += salonsSnapshot.data!.docs.length;
                       }
 
                       return StreamBuilder<QuerySnapshot>(
